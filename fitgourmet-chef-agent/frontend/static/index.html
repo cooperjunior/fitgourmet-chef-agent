@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitGourmet Chef - High-Protein Gourmet Culinary & Macro AI</title>
+<!-- Google Fonts & Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined">
+<!-- Marked JS for clean markdown parsing -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+<style>
+  :root {
+    --accent: #2e7d32;
+    --accent-bright: #4caf50;
+    --accent-light: #e8f5e9;
+    --accent-dark: #1b5e20;
+    --bg-main: #f1f5f1;
+    --card-bg: #ffffff;
+    --sidebar-bg: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --border-color: #cbd5e1;
+    --shadow-sm: 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-md: 0 6px 20px rgba(46,125,50,0.08);
+    --shadow-lg: 0 12px 32px rgba(46,125,50,0.15);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Glassmorphism Header */
+  header {
+    background: rgba(27, 94, 32, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #ffffff;
+    padding: 0.85rem 1.4rem;
+    box-shadow: 0 4px 18px rgba(27,94,32,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .toggle-sidebar-btn {
+    background: rgba(255,255,255,0.18);
+    border: none;
+    color: #fff;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .toggle-sidebar-btn:hover { background: rgba(255,255,255,0.3); }
+
+  .brand-icon {
+    background: rgba(255,255,255,0.2);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.25);
+  }
+  .brand-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .brand-subtitle {
+    font-size: 0.76rem;
+    opacity: 0.9;
+    margin-top: 0.1rem;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .header-btn {
+    background: rgba(255,255,255,0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 0.45rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all 0.2s ease;
+  }
+  .header-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+  }
+
+  .status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.15);
+    padding: 0.4rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: #66bb6a;
+    border-radius: 50%;
+    box-shadow: 0 0 8px #66bb6a;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(102, 187, 106, 0.7); }
+    70% { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(102, 187, 106, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(102, 187, 106, 0); }
+  }
+
+  /* App Workspace Layout */
+  .app-layout {
+    flex: 1;
+    display: flex;
+    height: calc(100vh - 66px);
+    overflow: hidden;
+  }
+
+  /* Sidebar Styling */
+  aside.sidebar {
+    width: 350px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transition: margin-left 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    z-index: 20;
+  }
+  aside.sidebar.collapsed {
+    margin-left: -350px;
+  }
+
+  .sidebar-header {
+    padding: 1.1rem 1.2rem 0.6rem 1.2rem;
+    border-bottom: 1px solid rgba(46,125,50,0.12);
+    background: var(--accent-light);
+  }
+  .sidebar-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.2rem 0;
+  }
+  .sidebar-subtitle {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .sidebar-content {
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    flex: 1;
+  }
+
+  .filter-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .filter-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .filter-chip {
+    background: #f8faf8;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-chip.active {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    box-shadow: 0 2px 6px rgba(46,125,50,0.2);
+  }
+
+  .select-input, .text-input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    background: #ffffff;
+    color: var(--text-primary);
+  }
+
+  .unit-toggle {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 0.2rem;
+  }
+  .unit-btn {
+    flex: 1;
+    padding: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    border: none;
+    background: #f8faf8;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+  .unit-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+
+  .slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+  .range-slider {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .sidebar-footer {
+    padding: 1rem 1.2rem;
+    border-top: 1px solid var(--border-color);
+    background: #fafdfa;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .apply-filter-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 12px rgba(46,125,50,0.2);
+    transition: all 0.2s ease;
+  }
+  .apply-filter-btn:hover {
+    transform: translateY(-1px);
+    opacity: 0.94;
+  }
+
+  .reset-filter-btn {
+    background: #f1f5f9;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    padding: 0.5rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* Main Chat Workspace */
+  main.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* Quick Options Prompt Bar */
+  .options-container {
+    padding: 0.75rem 1.2rem;
+    background: var(--accent-light);
+    border-bottom: 1px solid rgba(46,125,50,0.12);
+  }
+  .options-chips {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.15rem;
+    scrollbar-width: thin;
+  }
+  .chip {
+    background: #ffffff;
+    color: var(--accent-dark);
+    border: 1px solid rgba(46,125,50,0.22);
+    padding: 0.38rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .chip:hover {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  /* Unified Multi-Input All-At-Once Panel */
+  .all-in-one-panel {
+    background: #f8faf8;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1.2rem;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .all-in-one-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .aio-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .aio-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .aio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.6rem;
+  }
+  .aio-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .aio-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+  .aio-field input, .aio-field select {
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 0.82rem;
+  }
+
+  .aio-submit-btn {
+    grid-column: 1 / -1;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.65rem;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+  }
+
+  /* Chat Dialogue Log */
+  #log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.4rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    background: #fafdfa;
+  }
+
+  .msg-row {
+    display: flex;
+    gap: 0.8rem;
+    max-width: 90%;
+    position: relative;
+  }
+  .msg-row.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+  .msg-row.agent {
+    align-self: flex-start;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .msg-row.user .avatar {
+    background: var(--accent-bright);
+    color: #fff;
+  }
+  .msg-row.agent .avatar {
+    background: var(--accent-light);
+    border: 1px solid rgba(46,125,50,0.25);
+    color: var(--accent-dark);
+  }
+
+  .bubble-wrapper {
+    position: relative;
+    max-width: 100%;
+  }
+
+  .bubble {
+    padding: 0.9rem 1.2rem;
+    border-radius: 18px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    box-shadow: var(--shadow-sm);
+    word-break: break-word;
+  }
+  .msg-row.user .bubble {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+  .msg-row.agent .bubble {
+    background: #ffffff;
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-bottom-left-radius: 4px;
+  }
+
+  /* Copy Button on Agent Bubbles */
+  .copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    border: 1px solid rgba(46,125,50,0.2);
+    border-radius: 6px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .msg-row.agent:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: var(--accent); color: #fff; }
+
+  /* Markdown & Media Styling */
+  .bubble p { margin: 0 0 0.65rem 0; }
+  .bubble p:last-child { margin-bottom: 0; }
+  .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    color: var(--accent-dark);
+    margin: 0.9rem 0 0.45rem 0;
+    font-family: 'Outfit', sans-serif;
+  }
+  .bubble ul, .bubble ol { margin: 0.4rem 0; padding-left: 1.3rem; }
+  .bubble li { margin-bottom: 0.3rem; }
+  .bubble code {
+    background: #f1f5f9;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 0.88em;
+    color: var(--accent-dark);
+  }
+  .bubble pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.85rem;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .bubble table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.7rem 0;
+    font-size: 0.88rem;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .bubble th, .bubble td {
+    border: 1px solid var(--border-color);
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+  }
+  .bubble th {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-weight: 700;
+  }
+  .bubble img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 12px;
+    margin: 0.75rem 0;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+  }
+
+  /* Animated Cooking Loader */
+  .loader-box {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--accent-dark);
+    font-weight: 600;
+  }
+  .cooking-icon {
+    display: inline-block;
+    animation: spin-bounce 1.2s infinite ease-in-out;
+    font-size: 1.3rem;
+  }
+  @keyframes spin-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-4px) rotate(15deg); }
+  }
+
+  /* Input Form */
+  form#form {
+    display: flex;
+    gap: 0.7rem;
+    padding: 1rem 1.4rem;
+    background: #ffffff;
+    border-top: 1px solid var(--border-color);
+  }
+  input#input {
+    flex: 1;
+    padding: 0.85rem 1.2rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 26px;
+    font-size: 0.95rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  input#input:focus {
+    border-color: var(--accent-bright);
+    box-shadow: 0 0 0 3px rgba(76,175,80,0.18);
+  }
+  button[type="submit"] {
+    padding: 0.85rem 1.5rem;
+    border: none;
+    border-radius: 26px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* Biometric Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 1.8rem;
+    max-width: 500px;
+    width: 92%;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-color);
+  }
+  .modal-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin: 0 0 0.3rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .modal-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.2rem;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.9rem;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .form-group.full { grid-column: span 2; }
+  .form-group label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+  .form-group input, .form-group select {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text-primary);
+    border: none;
+    padding: 0.65rem 1.1rem;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.3rem;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Lightbox Modal */
+  .lightbox-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .lightbox-overlay.active { opacity: 1; pointer-events: auto; }
+  .lightbox-img { max-width: 90%; max-height: 85vh; border-radius: 14px; }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.2rem;
+    line-height: 1;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="brand">
+    <button class="toggle-sidebar-btn" onclick="toggleSidebar()" title="Toggle Sidebar Filters">
+      <span class="material-symbols-outlined">tune</span>
+    </button>
+    <div class="brand-icon">👨‍🍳</div>
+    <div>
+      <div class="brand-title">FitGourmet Chef</div>
+      <div class="brand-subtitle">High-Protein Gourmet Culinary & Macro AI</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="header-btn" onclick="openBioModal()">
+      <span class="material-symbols-outlined">calculate</span>
+      <span>Macro & BMI Calculator</span>
+    </button>
+    <button class="header-btn" onclick="toggleAllInOnePanel()">
+      <span class="material-symbols-outlined">checklist</span>
+      <span>All-In-One Query</span>
+    </button>
+    <button class="header-btn" onclick="resetSession()">
+      <span class="material-symbols-outlined">restart_alt</span>
+      <span>Reset</span>
+    </button>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      <span>Active</span>
+    </div>
+  </div>
+</header>
+
+<!-- Main Workspace Layout -->
+<div class="app-layout">
+
+  <!-- Sidebar Filter Panel -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">
+        <span class="material-symbols-outlined">filter_alt</span>
+        <span>Biometrics & Filters</span>
+      </div>
+      <div class="sidebar-subtitle">Enter biometrics & customized parameters</div>
+    </div>
+
+    <div class="sidebar-content">
+
+      <!-- 📏 Biometrics Section (Gender, Height in cm/ft+in, Weight in kg/lbs, Age, BMI) -->
+      <div class="filter-section">
+        <div class="filter-label">
+          <span class="material-symbols-outlined">accessibility_new</span>
+          <span>1. User Biometrics</span>
+        </div>
+
+        <!-- Gender Select -->
+        <div style="display:flex; flex-direction:column; gap:0.2rem; margin-bottom:0.3rem;">
+          <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">Gender</label>
+          <select id="sideGender" class="select-input">
+            <option value="male" selected>Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+
+        <div class="checkbox-grid" style="grid-template-columns: 1fr 1fr;">
+          <!-- Age -->
+          <div style="display:flex; flex-direction:column; gap:0.2rem;">
+            <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">Age (yr)</label>
+            <input type="number" id="sideAge" class="text-input" value="28">
+          </div>
+
+          <!-- BMI -->
+          <div style="display:flex; flex-direction:column; gap:0.2rem;">
+            <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">BMI (Optional)</label>
+            <input type="number" step="0.1" id="sideBmi" class="text-input" placeholder="e.g. 24.7">
+          </div>
+        </div>
+
+        <!-- Height Section with cm vs ft/in Toggle -->
+        <div style="display:flex; flex-direction:column; gap:0.2rem; margin-top:0.3rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">Height</label>
+            <div class="unit-toggle" style="width:100px;">
+              <button class="unit-btn active" id="sideHeightCmBtn" onclick="setHeightUnit('side', 'cm')">cm</button>
+              <button class="unit-btn" id="sideHeightFtBtn" onclick="setHeightUnit('side', 'ft')">ft / in</button>
+            </div>
+          </div>
+          <div id="sideHeightCmBox">
+            <input type="number" id="sideHeightCm" class="text-input" value="180" placeholder="cm">
+          </div>
+          <div id="sideHeightFtBox" style="display:none; gap:0.4rem;">
+            <input type="number" id="sideHeightFt" class="text-input" value="5" placeholder="ft">
+            <input type="number" id="sideHeightIn" class="text-input" value="11" placeholder="in">
+          </div>
+        </div>
+
+        <!-- Weight Section with kg vs lbs Toggle -->
+        <div style="display:flex; flex-direction:column; gap:0.2rem; margin-top:0.3rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="font-size:0.72rem; font-weight:700; color:var(--text-secondary);">Weight</label>
+            <div class="unit-toggle" style="width:100px;">
+              <button class="unit-btn active" id="sideWeightKgBtn" onclick="setWeightUnit('side', 'kg')">kg</button>
+              <button class="unit-btn" id="sideWeightLbsBtn" onclick="setWeightUnit('side', 'lbs')">lbs</button>
+            </div>
+          </div>
+          <div id="sideWeightKgBox">
+            <input type="number" id="sideWeightKg" class="text-input" value="80" placeholder="kg">
+          </div>
+          <div id="sideWeightLbsBox" style="display:none;">
+            <input type="number" id="sideWeightLbs" class="text-input" value="176" placeholder="lbs">
+          </div>
+        </div>
+
+      </div>
+      
+      <!-- 🍴 Meal Categories -->
+      <div class="filter-section">
+        <div class="filter-label">
+          <span class="material-symbols-outlined">restaurant_menu</span>
+          <span>2. Meal Category</span>
+        </div>
+        <div class="filter-group" id="mealCategoryGroup">
+          <div class="filter-chip active" onclick="selectChip(this, 'mealCat')">Any</div>
+          <div class="filter-chip" onclick="selectChip(this, 'mealCat')">Breakfast</div>
+          <div class="filter-chip" onclick="selectChip(this, 'mealCat')">Lunch</div>
+          <div class="filter-chip" onclick="selectChip(this, 'mealCat')">Dinner</div>
+          <div class="filter-chip" onclick="selectChip(this, 'mealCat')">Dessert</div>
+          <div class="filter-chip" onclick="selectChip(this, 'mealCat')">Snack</div>
+        </div>
+      </div>
+
+      <!-- 🥗 Dietary Type -->
+      <div class="filter-section">
+        <div class="filter-label">
+          <span class="material-symbols-outlined">eco</span>
+          <span>3. Dietary Type</span>
+        </div>
+        <select class="select-input" id="dietaryTypeSelect">
+          <option value="omnivore">Omnivore (No restrictions)</option>
+          <option value="vegan">Vegan (Plant-based only)</option>
+          <option value="vegetarian">Vegetarian (Dairy/Egg OK)</option>
+          <option value="pescetarian">Pescetarian (Seafood OK)</option>
+          <option value="keto">Keto (Low-carb, high-fat)</option>
+          <option value="paleo">Paleo (Whole foods)</option>
+        </select>
+      </div>
+
+      <!-- 🎯 Fitness Goal -->
+      <div class="filter-section">
+        <div class="filter-label">
+          <span class="material-symbols-outlined">sports_score</span>
+          <span>4. Fitness Goal</span>
+        </div>
+        <select class="select-input" id="fitnessGoalSelect">
+          <option value="deficit">Fat Loss / Caloric Deficit (-500 kcal)</option>
+          <option value="bulk">Muscle Gain / Lean Bulk (+350 kcal)</option>
+          <option value="maintain">Weight Maintenance</option>
+        </select>
+      </div>
+
+      <!-- 🔥 Calorie Budget Slider -->
+      <div class="filter-section">
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>🔥 Calorie Budget / Meal</span>
+            <span id="calorieVal">450 kcal</span>
+          </div>
+          <input type="range" min="200" max="1000" step="50" value="450" class="range-slider" id="calorieSlider" oninput="document.getElementById('calorieVal').textContent = this.value + ' kcal'">
+        </div>
+      </div>
+
+      <!-- 💪 Min Protein Target Slider -->
+      <div class="filter-section">
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>💪 Protein Target / Meal</span>
+            <span id="proteinVal">35 g</span>
+          </div>
+          <input type="range" min="15" max="70" step="5" value="35" class="range-slider" id="proteinSlider" oninput="document.getElementById('proteinVal').textContent = this.value + ' g'">
+        </div>
+      </div>
+
+      <!-- 🗄️ Source Database -->
+      <div class="filter-section">
+        <div class="filter-label">
+          <span class="material-symbols-outlined">database</span>
+          <span>5. Recipe Source</span>
+        </div>
+        <select class="select-input" id="recipeSourceSelect">
+          <option value="generate">Generate New Chef Recipe</option>
+          <option value="firestore">Search Firestore Recipe Vault</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="apply-filter-btn" onclick="applySidebarFilters()">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        <span>Ask Agent with All Inputs & Biometrics</span>
+      </button>
+      <button class="reset-filter-btn" onclick="resetSidebarFilters()">Reset Filters</button>
+    </div>
+  </aside>
+
+  <!-- Chat Workspace -->
+  <main class="chat-main">
+
+    <!-- Unified Multi-Input All-At-Once Quick Form Panel -->
+    <div class="all-in-one-panel" id="allInOnePanel">
+      <div class="aio-header">
+        <div class="aio-title">
+          <span class="material-symbols-outlined">format_list_bulleted</span>
+          <span>All-In-One Multi-Option Query Builder</span>
+        </div>
+        <button style="border:none; background:none; cursor:pointer; font-size:1.1rem;" onclick="toggleAllInOnePanel()">✖</button>
+      </div>
+      <div class="aio-grid">
+        <div class="aio-field">
+          <label>Gender</label>
+          <select id="aioGender">
+            <option value="Male" selected>Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="aio-field">
+          <label>Age (yr)</label>
+          <input type="number" id="aioAge" value="28">
+        </div>
+        <div class="aio-field">
+          <label>Height (cm or ft'in")</label>
+          <input type="text" id="aioHeight" value="180 cm" placeholder="e.g. 180 cm or 5'11&quot;">
+        </div>
+        <div class="aio-field">
+          <label>Weight (kg or lbs)</label>
+          <input type="text" id="aioWeight" value="80 kg" placeholder="e.g. 80 kg or 176 lbs">
+        </div>
+        <div class="aio-field">
+          <label>BMI (Optional)</label>
+          <input type="number" step="0.1" id="aioBmi" placeholder="e.g. 24.7">
+        </div>
+        <div class="aio-field">
+          <label>Meal Category</label>
+          <select id="aioCategory">
+            <option value="Breakfast">Breakfast</option>
+            <option value="Lunch" selected>Lunch</option>
+            <option value="Dinner">Dinner</option>
+            <option value="Dessert">Dessert</option>
+            <option value="Snack">Snack</option>
+          </select>
+        </div>
+        <div class="aio-field">
+          <label>Dietary Type</label>
+          <select id="aioDiet">
+            <option value="Omnivore">Omnivore</option>
+            <option value="Vegan">Vegan</option>
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Pescetarian">Pescetarian</option>
+            <option value="Keto">Keto</option>
+            <option value="Paleo">Paleo</option>
+          </select>
+        </div>
+        <div class="aio-field">
+          <label>Goal</label>
+          <select id="aioGoal">
+            <option value="deficit">Fat Loss (Deficit)</option>
+            <option value="bulk">Muscle Gain (Bulk)</option>
+            <option value="maintain">Maintenance</option>
+          </select>
+        </div>
+        <div class="aio-field">
+          <label>Max Calories</label>
+          <input type="number" id="aioCal" value="500">
+        </div>
+        <div class="aio-field">
+          <label>Target Protein (g)</label>
+          <input type="number" id="aioProtein" value="35">
+        </div>
+        <button class="aio-submit-btn" onclick="submitAllInOneQuery()">
+          <span class="material-symbols-outlined" style="font-size: 1.1rem; color:#fff;">send</span>
+          <span>Craft Recipe with Biometrics & All Inputs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Options Bar -->
+    <div class="options-container">
+      <div class="options-chips">
+        <button class="chip" onclick="openBioModal()">
+          📊 Biometrics (ft/in, lbs, Male/Female) Calculator
+        </button>
+        <button class="chip" onclick="quickPrompt('Calculate daily macros for 28yo male, 5ft 11in (180cm), 176 lbs (80kg) (BMI: 24.7) in a 500-calorie deficit phase.')">
+          🎯 Imperial/Metric Preset
+        </button>
+        <button class="chip" onclick="quickPrompt('Give me a high-protein gourmet Breakfast recipe under 450 kcal.')">
+          🍳 Breakfast
+        </button>
+        <button class="chip" onclick="quickPrompt('Suggest a high-protein Lunch bowl with exact ingredient ratios in grams.')">
+          🥗 Lunch
+        </button>
+        <button class="chip" onclick="quickPrompt('Create a gourmet high-protein Italian Dinner under 650 kcal.')">
+          🥩 Gourmet Dinner
+        </button>
+        <button class="chip" onclick="quickPrompt('Give me a guilt-free high-protein Dessert recipe under 350 kcal.')">
+          🍨 Protein Dessert
+        </button>
+        <button class="chip" onclick="quickPrompt('Suggest a quick high-protein Snack with exact macros.')">
+          🥨 Quick Snack
+        </button>
+        <button class="chip" onclick="quickPrompt('Search Firestore for high protein recipes with GCS dish images.')">
+          🗄️ Firestore Recipes
+        </button>
+      </div>
+    </div>
+
+    <!-- Chat Dialogue Log -->
+    <div id="log"></div>
+
+    <!-- Chat Input Form -->
+    <form id="form">
+      <input id="input" placeholder="Ask FitGourmet Chef for recipes, macro calculations, or stored dishes…" autocomplete="off" autofocus>
+      <button type="submit">
+        <span>Send</span>
+        <span class="material-symbols-outlined" style="font-size: 1.1rem; color: #fff;">send</span>
+      </button>
+    </form>
+  </main>
+</div>
+
+<!-- Biometric Form Modal -->
+<div class="modal-overlay" id="bioModal">
+  <div class="modal-card">
+    <div class="modal-title">
+      <span class="material-symbols-outlined">calculate</span>
+      <span>Biometric & BMI Macro Calculator</span>
+    </div>
+    <div class="modal-subtitle">Enter your biometrics in metric (cm, kg) or imperial (ft/in, lbs) units & gender to compute target macros.</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="bioGender">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Age (years)</label>
+        <input type="number" id="bioAge" value="28">
+      </div>
+
+      <!-- Height Modal Group with Unit Toggle -->
+      <div class="form-group full">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>Height</label>
+          <div class="unit-toggle" style="width:110px;">
+            <button class="unit-btn active" id="modalHeightCmBtn" onclick="setHeightUnit('modal', 'cm')">cm</button>
+            <button class="unit-btn" id="modalHeightFtBtn" onclick="setHeightUnit('modal', 'ft')">ft / in</button>
+          </div>
+        </div>
+        <div id="modalHeightCmBox">
+          <input type="number" id="bioHeightCm" value="180" placeholder="Height in cm (e.g. 180)">
+        </div>
+        <div id="modalHeightFtBox" style="display:none; gap:0.6rem;">
+          <input type="number" id="bioHeightFt" value="5" placeholder="Feet (e.g. 5)" style="flex:1;">
+          <input type="number" id="bioHeightIn" value="11" placeholder="Inches (e.g. 11)" style="flex:1;">
+        </div>
+      </div>
+
+      <!-- Weight Modal Group with Unit Toggle -->
+      <div class="form-group full">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <label>Weight</label>
+          <div class="unit-toggle" style="width:110px;">
+            <button class="unit-btn active" id="modalWeightKgBtn" onclick="setWeightUnit('modal', 'kg')">kg</button>
+            <button class="unit-btn" id="modalWeightLbsBtn" onclick="setWeightUnit('modal', 'lbs')">lbs</button>
+          </div>
+        </div>
+        <div id="modalWeightKgBox">
+          <input type="number" id="bioWeightKg" value="80" placeholder="Weight in kg (e.g. 80)">
+        </div>
+        <div id="modalWeightLbsBox" style="display:none;">
+          <input type="number" id="bioWeightLbs" value="176" placeholder="Weight in lbs (e.g. 176)">
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>BMI (kg/m²) - Optional</label>
+        <input type="number" step="0.1" id="bioBmi" placeholder="Optional (e.g. 24.7 - calculated if left blank)">
+      </div>
+      <div class="form-group full">
+        <label>Fitness Goal</label>
+        <select id="bioGoal">
+          <option value="deficit">Fat Loss / Caloric Deficit (-500 kcal)</option>
+          <option value="bulk">Muscle Gain / Caloric Surplus (+350 kcal)</option>
+          <option value="maintain">Weight Maintenance</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Activity Level</label>
+        <select id="bioActivity">
+          <option value="moderate">Moderate (3-5 workouts/week)</option>
+          <option value="sedentary">Sedentary (desk job, light walk)</option>
+          <option value="active">Active (6-7 intense workouts/week)</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeBioModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitBioForm()">Calculate & Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox Modal -->
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+  <img class="lightbox-img" id="lightboxImg" src="" alt="Full view dish image">
+</div>
+
+<script>
+const log = document.getElementById("log");
+const form = document.getElementById("form");
+const input = document.getElementById("input");
+let userId = "web-user-" + Math.floor(Math.random() * 10000);
+
+/* Unit Toggle State */
+let heightUnits = { side: 'cm', modal: 'cm' };
+let weightUnits = { side: 'kg', modal: 'kg' };
+
+function setHeightUnit(scope, unit) {
+  heightUnits[scope] = unit;
+  const isCm = unit === 'cm';
+  if (scope === 'side') {
+    document.getElementById('sideHeightCmBtn').classList.toggle('active', isCm);
+    document.getElementById('sideHeightFtBtn').classList.toggle('active', !isCm);
+    document.getElementById('sideHeightCmBox').style.display = isCm ? 'block' : 'none';
+    document.getElementById('sideHeightFtBox').style.display = isCm ? 'none' : 'flex';
+  } else {
+    document.getElementById('modalHeightCmBtn').classList.toggle('active', isCm);
+    document.getElementById('modalHeightFtBtn').classList.toggle('active', !isCm);
+    document.getElementById('modalHeightCmBox').style.display = isCm ? 'block' : 'none';
+    document.getElementById('modalHeightFtBox').style.display = isCm ? 'none' : 'flex';
+  }
+}
+
+function setWeightUnit(scope, unit) {
+  weightUnits[scope] = unit;
+  const isKg = unit === 'kg';
+  if (scope === 'side') {
+    document.getElementById('sideWeightKgBtn').classList.toggle('active', isKg);
+    document.getElementById('sideWeightLbsBtn').classList.toggle('active', !isKg);
+    document.getElementById('sideWeightKgBox').style.display = isKg ? 'block' : 'none';
+    document.getElementById('sideWeightLbsBox').style.display = isKg ? 'none' : 'block';
+  } else {
+    document.getElementById('modalWeightKgBtn').classList.toggle('active', isKg);
+    document.getElementById('modalWeightLbsBtn').classList.toggle('active', !isKg);
+    document.getElementById('modalWeightKgBox').style.display = isKg ? 'block' : 'none';
+    document.getElementById('modalWeightLbsBox').style.display = isKg ? 'none' : 'block';
+  }
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+function toggleAllInOnePanel() {
+  document.getElementById('allInOnePanel').classList.toggle('active');
+}
+
+function selectChip(el, groupName) {
+  const siblings = el.parentElement.querySelectorAll('.filter-chip');
+  siblings.forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function appendMessageRow(who) {
+  const row = el("div", "msg-row " + who);
+  const avatar = el("div", "avatar", who === "user" ? "👤" : "👨‍🍳");
+  const wrapper = el("div", "bubble-wrapper");
+  const bubble = el("div", "bubble");
+  
+  wrapper.appendChild(bubble);
+
+  if (who === "agent") {
+    const copyBtn = el("button", "copy-btn");
+    copyBtn.innerHTML = '<span class="material-symbols-outlined">content_copy</span> Copy';
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(bubble.innerText);
+      copyBtn.innerHTML = '<span class="material-symbols-outlined">check</span> Copied!';
+      setTimeout(() => {
+        copyBtn.innerHTML = '<span class="material-symbols-outlined">content_copy</span> Copy';
+      }, 2000);
+    };
+    wrapper.appendChild(copyBtn);
+  }
+
+  row.appendChild(avatar);
+  row.appendChild(wrapper);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+  return bubble;
+}
+
+function quickPrompt(text) {
+  input.value = text;
+  form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+}
+
+/* Biometric Modal Controls */
+function openBioModal() {
+  document.getElementById('bioModal').classList.add('active');
+}
+function closeBioModal() {
+  document.getElementById('bioModal').classList.remove('active');
+}
+function submitBioForm() {
+  const gender = document.getElementById('bioGender').value;
+  const age = document.getElementById('bioAge').value;
+
+  let heightStr = "";
+  if (heightUnits.modal === 'cm') {
+    heightStr = `${document.getElementById('bioHeightCm').value}cm`;
+  } else {
+    const ft = document.getElementById('bioHeightFt').value;
+    const inch = document.getElementById('bioHeightIn').value;
+    heightStr = `${ft}ft ${inch}in`;
+  }
+
+  let weightStr = "";
+  if (weightUnits.modal === 'kg') {
+    weightStr = `${document.getElementById('bioWeightKg').value}kg`;
+  } else {
+    weightStr = `${document.getElementById('bioWeightLbs').value} lbs`;
+  }
+
+  const bmi = document.getElementById('bioBmi').value;
+  const goal = document.getElementById('bioGoal').value;
+  const activity = document.getElementById('bioActivity').value;
+
+  closeBioModal();
+  let promptText = `Calculate my exact daily macros: ${age}-year-old ${gender}, ${heightStr} tall, ${weightStr} weight`;
+  if (bmi) promptText += `, BMI: ${bmi}`;
+  promptText += `, activity level: ${activity}, fitness goal: ${goal}.`;
+  quickPrompt(promptText);
+}
+
+/* Sidebar All Options Prompt Assembly */
+function applySidebarFilters() {
+  const gender = document.getElementById('sideGender').value;
+  const age = document.getElementById('sideAge').value;
+  const bmi = document.getElementById('sideBmi').value;
+
+  let heightStr = "";
+  if (heightUnits.side === 'cm') {
+    heightStr = `${document.getElementById('sideHeightCm').value}cm`;
+  } else {
+    const ft = document.getElementById('sideHeightFt').value;
+    const inch = document.getElementById('sideHeightIn').value;
+    heightStr = `${ft}ft ${inch}in`;
+  }
+
+  let weightStr = "";
+  if (weightUnits.side === 'kg') {
+    weightStr = `${document.getElementById('sideWeightKg').value}kg`;
+  } else {
+    weightStr = `${document.getElementById('sideWeightLbs').value} lbs`;
+  }
+
+  const activeMealChip = document.querySelector('#mealCategoryGroup .filter-chip.active');
+  const mealCat = activeMealChip ? activeMealChip.textContent.trim() : 'Any';
+  const diet = document.getElementById('dietaryTypeSelect').value;
+  const goal = document.getElementById('fitnessGoalSelect').value;
+  const calories = document.getElementById('calorieSlider').value;
+  const protein = document.getElementById('proteinSlider').value;
+  const source = document.getElementById('recipeSourceSelect').value;
+
+  let promptStr = "";
+
+  if (source === 'firestore') {
+    promptStr = `Search Firestore recipes for ${mealCat !== 'Any' ? mealCat : 'high-protein'} dishes suitable for a ${diet} diet. `;
+    promptStr += `Biometrics: ${gender}, ${age}yo, ${heightStr}, ${weightStr}${bmi ? ', BMI: ' + bmi : ''}.`;
+  } else {
+    promptStr = `Generate a gourmet ${mealCat !== 'Any' ? mealCat : 'high-protein'} recipe. `;
+    promptStr += `Biometrics: ${age}-year-old ${gender}, ${heightStr} tall, ${weightStr}${bmi ? ', BMI: ' + bmi : ''}. `;
+    promptStr += `Dietary type: ${diet}. Fitness goal: ${goal}. `;
+    promptStr += `Target budget: max ${calories} kcal and at least ${protein}g protein.`;
+  }
+
+  quickPrompt(promptStr);
+}
+
+function resetSidebarFilters() {
+  document.getElementById('sideGender').value = 'male';
+  document.getElementById('sideAge').value = 28;
+  document.getElementById('sideHeightCm').value = 180;
+  document.getElementById('sideWeightKg').value = 80;
+  document.getElementById('sideBmi').value = '';
+  setHeightUnit('side', 'cm');
+  setWeightUnit('side', 'kg');
+
+  document.querySelectorAll('#mealCategoryGroup .filter-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('#mealCategoryGroup .filter-chip').classList.add('active');
+  document.getElementById('dietaryTypeSelect').value = 'omnivore';
+  document.getElementById('fitnessGoalSelect').value = 'deficit';
+  document.getElementById('calorieSlider').value = 450;
+  document.getElementById('calorieVal').textContent = '450 kcal';
+  document.getElementById('proteinSlider').value = 35;
+  document.getElementById('proteinVal').textContent = '35 g';
+  document.getElementById('recipeSourceSelect').value = 'generate';
+}
+
+/* All-In-One Multi-Input Submit */
+function submitAllInOneQuery() {
+  const gender = document.getElementById('aioGender').value;
+  const age = document.getElementById('aioAge').value;
+  const height = document.getElementById('aioHeight').value;
+  const weight = document.getElementById('aioWeight').value;
+  const bmi = document.getElementById('aioBmi').value;
+  const category = document.getElementById('aioCategory').value;
+  const diet = document.getElementById('aioDiet').value;
+  const goal = document.getElementById('aioGoal').value;
+  const cal = document.getElementById('aioCal').value;
+  const protein = document.getElementById('aioProtein').value;
+
+  let promptStr = `Create a gourmet high-protein ${category} recipe. Biometrics: ${gender}, Age ${age}, Height ${height}, Weight ${weight}${bmi ? ', BMI ' + bmi : ''}. Dietary classification: ${diet}. Fitness goal: ${goal}. Target calories: ${cal} kcal. Protein target: ${protein}g.`;
+
+  toggleAllInOnePanel();
+  quickPrompt(promptStr);
+}
+
+/* Lightbox Controls */
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+
+function resetSession() {
+  userId = "web-user-" + Math.floor(Math.random() * 10000);
+  log.innerHTML = "";
+  const welcomeB = appendMessageRow("agent");
+  welcomeB.innerHTML = marked.parse(`### 🔄 Session Reset!
+Welcome back to **FitGourmet Chef**. Please provide your **Gender (Male/Female)**, **Height (cm or ft/in)**, **Weight (kg or lbs)**, **Age**, and optional **BMI** so I can calculate your daily targets!`);
+}
+
+function renderReply(b, parts) {
+  b.textContent = "";
+  const texts = parts.filter(p => p && (p.kind === "text" || (!p.kind && p.text))).map(p => p.text || "");
+  const textStr = texts.join("\n").trim();
+
+  if (textStr) {
+    const content = el("div");
+    if (window.marked) {
+      content.innerHTML = marked.parse(textStr);
+      content.querySelectorAll('img').forEach(img => {
+        img.onclick = () => openLightbox(img.src);
+      });
+    } else {
+      content.textContent = textStr;
+    }
+    b.appendChild(content);
+  } else {
+    b.textContent = "(No text reply received)";
+  }
+  log.scrollTop = log.scrollHeight;
+}
+
+/* Initial Welcome Message with Biometric Inputs Request */
+const welcomeB = appendMessageRow("agent");
+welcomeB.innerHTML = marked.parse(`### 👋 Welcome to **FitGourmet Chef**!
+
+To get started, please share your biometric details so I can compute your exact daily BMR, TDEE, and macro requirements:
+
+- 👫 **Gender** (Male / Female)
+- 🎂 **Age** (years)
+- 📏 **Height** (cm OR feet & inches, e.g. 5'11" or 180cm)
+- ⚖️ **Weight** (kg OR lbs/pounds, e.g. 176 lbs or 80kg)
+- 📊 **BMI** (Optional - auto-calculated if blank)
+
+You can fill out your biometrics in the **Sidebar** on the left, use the **Macro & BMI Calculator** button above, or type them directly below!`);
+
+/* Form Submit Event */
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+
+  const userB = appendMessageRow("user");
+  userB.textContent = text;
+  input.value = "";
+
+  const agentB = appendMessageRow("agent");
+  agentB.innerHTML = `<div class="loader-box">
+    <span class="cooking-icon">🍳</span>
+    <span>FitGourmet Chef is crafting your response…</span>
+  </div>`;
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, user_id: userId })
+    });
+    const raw = await res.text();
+    let data;
+    try { data = JSON.parse(raw); }
+    catch { throw new Error(`Server returned non-JSON (HTTP ${res.status}). ${raw.slice(0, 300)}`); }
+    renderReply(agentB, data.parts || []);
+  } catch (e) {
+    agentB.textContent = "Error: " + e.message;
+  }
+});
+</script>
+</body>
+</html>
